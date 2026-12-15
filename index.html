@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 أطلس العالم - 195 دولة</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh; color: #fff;
+  }
+  header {
+    text-align: center; padding: 40px 20px 20px;
+  }
+  header h1 { font-size: 2.6rem; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  header p { color: #a8cfd8; margin-top: 8px; font-size: 1.1rem; }
+  .controls {
+    max-width: 900px; margin: 20px auto; padding: 0 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center;
+  }
+  #search {
+    flex: 1 1 280px; max-width: 480px; padding: 12px 18px; font-size: 1rem;
+    border: none; border-radius: 30px; outline: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .filters button {
+    background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: .95rem; transition: .2s;
+  }
+  .filters button:hover { background: rgba(255,255,255,.25); }
+  .filters button.active { background: #ffd166; color: #1b2735; border-color: #ffd166; font-weight: bold; }
+  #count { text-align: center; color: #a8cfd8; margin: 10px 0; font-size: .95rem; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px; max-width: 1250px; margin: 0 auto 60px; padding: 10px 20px;
+  }
+  .card {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px; padding: 22px 16px; text-align: center; cursor: pointer;
+    transition: transform .2s, background .2s, box-shadow .2s;
+  }
+  .card:hover {
+    transform: translateY(-6px) scale(1.02); background: rgba(255,255,255,.14);
+    box-shadow: 0 10px 25px rgba(0,0,0,.4);
+  }
+  .flag { font-size: 3.2rem; line-height: 1; }
+  .card h3 { margin-top: 12px; font-size: 1.15rem; }
+  .card .en { color: #9fb9c4; font-size: .85rem; margin-top: 3px; direction: ltr; }
+  .card .cap { color: #ffd166; font-size: .85rem; margin-top: 8px; }
+  .badge {
+    display: inline-block; margin-top: 10px; padding: 3px 12px; font-size: .75rem;
+    border-radius: 12px; background: rgba(255,255,255,.12); color: #a8e6cf;
+  }
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65);
+    z-index: 10; justify-content: center; align-items: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(160deg, #1d3a4a, #10202b); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px; max-width: 430px; width: 100%; padding: 34px 28px; text-align: center;
+    position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: pop .25s ease;
+  }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal .close {
+    position: absolute; top: 12px; left: 14px; background: none; border: none;
+    color: #fff; font-size: 1.6rem; cursor: pointer; opacity: .7;
+  }
+  .modal .close:hover { opacity: 1; }
+  .modal .flag { font-size: 5rem; }
+  .modal h2 { margin-top: 10px; font-size: 1.7rem; }
+  .modal .en { color: #9fb9c4; direction: ltr; margin-top: 4px; }
+  .info { margin-top: 22px; text-align: right; }
+  .info .row {
+    display: flex; justify-content: space-between; padding: 10px 6px;
+    border-bottom: 1px solid rgba(255,255,255,.1); font-size: .98rem;
+  }
+  .info .row span:first-child { color: #a8cfd8; }
+  .info .row span:last-child { color: #ffd166; font-weight: bold; }
+  footer { text-align: center; padding: 20px; color: #7ba4b0; font-size: .85rem; border-top: 1px solid rgba(255,255,255,.1); }
+  @media (max-width: 500px) {
+    header h1 { font-size: 1.9rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌍 أطلس العالم</h1>
+  <p>استكشف جميع دول العالم الـ195 — ابحث عن دولة أو تصفح حسب القارة</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="🔍 ابحث عن دولة أو عاصمة...">
+  <div class="filters" id="filters">
+    <button data-r="all" class="active">الكل (195)</button>
+    <button data-r="أفريقيا">أفريقيا (54)</button>
+    <button data-r="آسيا">آسيا (48)</button>
+    <button data-r="أوروبا">أوروبا (44)</button>
+    <button data-r="أمريكا الشمالية">أمريكا الشمالية (23)</button>
+    <button data-r="أمريكا الجنوبية">أمريكا الجنوبية (12)</button>
+    <button data-r="أوقيانوسيا">أوقيانوسيا (14)</button>
+  </div>
+</div>
+
+<div id="count"></div>
+<div class="grid" id="grid"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  أطلس العالم — 195 دولة (193 عضو أمم المتحدة + الفاتيكان + دولة فلسطين) | الأرقام تقريبية
+</footer>
+
+<script>
+const COUNTRIES = [
+// ============ أفريقيا (54) ============
+["Algeria","الجزائر","الجزائر","أفريقيا",45.6,"🇩🇿"],
+["Angola","أنغولا","لواندا","أفريقيا",36.7,"🇦🇴"],
+["Benin","بنين","بورتو نوفو","أفريقيا",13.7,"🇧🇯"],
+["Botswana","بوتسوانا","غابورون","أفريقيا",2.6,"🇧🇼"],
+["Burkina Faso","بوركينا فاسو","واغادوغو","أفريقيا",23.3,"🇧🇫"],
+["Burundi","بوروندي","جيتيغا","أفريقيا",13.2,"🇧🇮"],
+["Cabo Verde","الرأس الأخضر","برايا","أفريقيا",0.6,"🇨🇻"],
+["Cameroon","الكاميرون","ياوندي","أفريقيا",28.6,"🇨🇲"],
+["Central African Republic","جمهورية أفريقيا الوسطى","بانغي","أفريقيا",5.7,"🇨🇫"],
+["Chad","تشاد","إنجامينا","أفريقيا",18.3,"🇹🇩"],
+["Comoros","جزر القمر","موروني","أفريقيا",0.9,"🇰🇲"],
+["Congo (Republic)","الكونغو (برازافيل)","برازافيل","أفريقيا",6.1,"🇨🇬"],
+["Congo (DRC)","الكونغو الديمقراطية","كينشاسا","أفريقيا",102.3,"🇨🇩"],
+["Côte d'Ivoire","ساحل العاج","ياموسوكرو","أفريقيا",28.9,"🇨🇮"],
+["Djibouti","جيبوتي","جيبوتي","أفريقيا",1.1,"🇩🇯"],
+["Egypt","مصر","القاهرة","أفريقيا",112.7,"🇪🇬"],
+["Equatorial Guinea","غينيا الاستوائية","مالابو","أفريقيا",1.7,"🇬🇶"],
+["Eritrea","إريتريا","أسمرا","أفريقيا",3.7,"🇪🇷"],
+["Eswatini","إسواتيني","مبابان","أفريقيا",1.2,"🇸🇿"],
+["Ethiopia","إثيوبيا","أديس أبابا","أفريقيا",126.5,"🇪🇹"],
+["Gabon","الغابون","ليبرفيل","أفريقيا",2.4,"🇬🇦"],
+["Gambia","غامبيا","بانجول","أفريقيا",2.8,"🇬🇲"],
+["Ghana","غانا","أكرا","أفريقيا",34.1,"🇬🇭"],
+["Guinea","غينيا","كوناكري","أفريقيا",14.2,"🇬🇳"],
+["Guinea-Bissau","غينيا بيساو","بيساو","أفريقيا",2.2,"🇬🇼"],
+["Kenya","كينيا","نيروبي","أفريقيا",55.1,"🇰🇪"],
+["Lesotho","ليسوتو","ماسيرو","أفريقيا",2.3,"🇱🇸"],
+["Liberia","ليبيريا","مونروفيا","أفريقيا",5.4,"🇱🇷"],
+["Libya","ليبيا","طرابلس","أفريقيا",6.9,"🇱🇾"],
+["Madagascar","مدغشقر","أنتاناناريفو","أفريقيا",30.3,"🇲🇬"],
+["Malawi","مالاوي","ليلونغوي","أفريقيا",20.9,"🇲🇼"],
+["Mali","مالي","باماكو","أفريقيا",23.3,"🇲🇱"],
+["Mauritania","موريتانيا","نواكشوط","أفريقيا",4.9,"🇲🇷"],
+["Mauritius","موريشيوس","بورت لويس","أفريقيا",1.3,"🇲🇺"],
+["Morocco","المغرب","الرباط","أفريقيا",37.8,"🇲🇦"],
+["Mozambique","موزمبيق","مابوتو","أفريقيا",33.9,"🇲🇿"],
+["Namibia","ناميبيا","ويندهوك","أفريقيا",2.6,"🇳🇦"],
+["Niger","النيجر","نيامي","أفريقيا",27.2,"🇳🇪"],
+["Nigeria","نيجيريا","أبوجا","أفريقيا",223.8,"🇳🇬"],
+["Rwanda","رواندا","كيغالي","أفريقيا",14.1,"🇷🇼"],
+["São Tomé and Príncipe","ساو تومي وبرينسيبي","ساو تومي","أفريقيا",0.23,"🇸🇹"],
+["Senegal","السنغال","داكار","أفريقيا",17.8,"🇸🇳"],
+["Seychelles","سيشل","فيكتوريا","أفريقيا",0.11,"🇸🇨"],
+["Sierra Leone","سيراليون","فريتاون","أفريقيا",8.8,"🇸🇱"],
+["Somalia","الصومال","مقديشو","أفريقيا",18.1,"🇸🇴"],
+["South Africa","جنوب أفريقيا","بريتوريا","أفريقيا",60.4,"🇿🇦"],
+["South Sudan","جنوب السودان","جوبا","أفريقيا",11.1,"🇸🇸"],
+["Sudan","السودان","الخرطوم","أفريقيا",48.1,"🇸🇩"],
+["Tanzania","تنزانيا","دودوما","أفريقيا",67.4,"🇹🇿"],
+["Togo","توغو","لومي","أفريقيا",9.1,"🇹🇬"],
+["Tunisia","تونس","تونس","أفريقيا",12.5,"🇹🇳"],
+["Uganda","أوغندا","كمبالا","أفريقيا",48.6,"🇺🇬"],
+["Zambia","زامبيا","لوساكا","أفريقيا",20.6,"🇿🇲"],
+["Zimbabwe","زيمبابوي","هراري","أفريقيا",16.7,"🇿🇼"],
+// ============ آسيا (48) ============
+["Afghanistan","أفغانستان","كابل","آسيا",42.2,"🇦🇫"],
+["Armenia","أرمينيا","يريفان","آسيا",2.8,"🇦🇲"],
+["Azerbaijan","أذربيجان","باكو","آسيا",10.4,"🇦🇿"],
+["Bahrain","البحرين","المنامة","آسيا",1.5,"🇧🇭"],
+["Bangladesh","بنغلاديش","داكا","آسيا",172.9,"🇧🇩"],
+["Bhutan","بوتان","تيمفو","آسيا",0.79,"🇧🇹"],
+["Brunei","بروناي","بندر سري بكاوان","آسيا",0.45,"🇧🇳"],
+["Cambodia","كمبوديا","بنوم بنه","آسيا",16.9,"🇰🇭"],
+["China","الصين","بكين","آسيا",1425.7,"🇨🇳"],
+["Cyprus","قبرص","نيقوسيا","آسيا",1.3,"🇨🇾"],
+["Georgia","جورجيا","تبليسي","آسيا",3.7,"🇬🇪"],
+["India","الهند","نيودلهي","آسيا",1428.6,"🇮🇳"],
+["Indonesia","إندونيسيا","جاكرتا","آسيا",277.5,"🇮🇩"],
+["Iran","إيران","طهران","آسيا",89.2,"🇮🇷"],
+["Iraq","العراق","بغداد","آسيا",45.5,"🇮🇶"],
+["Israel","إسرائيل","(الأراضي الفلسطينية المحتلة)","آسيا",9.2,"🇮🇱"],
+["Japan","اليابان","طوكيو","آسيا",123.3,"🇯🇵"],
+["Jordan","الأردن","عمّان","آسيا",11.3,"🇯🇴"],
+["Kazakhstan","كازاخستان","أستانا","آسيا",19.6,"🇰🇿"],
+["Kuwait","الكويت","مدينة الكويت","آسيا",4.3,"🇰🇼"],
+["Kyrgyzstan","قيرغيزستان","بشكيك","آسيا",6.7,"🇰🇬"],
+["Laos","لاوس","فيينتيان","آسيا",7.6,"🇱🇦"],
+["Lebanon","لبنان","بيروت","آسيا",5.5,"🇱🇧"],
+["Malaysia","ماليزيا","كوالالمبور","آسيا",34.3,"🇲🇾"],
+["Maldives","المالديف","ماليه","آسيا",0.52,"🇲🇻"],
+["Mongolia","منغوليا","أولان باتور","آسيا",3.4,"🇲🇳"],
+["Myanmar","ميانمار","نايبيداو","آسيا",54.6,"🇲🇲"],
+["Nepal","نيبال","كاتماندو","آسيا",30.9,"🇳🇵"],
+["North Korea","كوريا الشمالية","بيونغ يانغ","آسيا",26.2,"🇰🇵"],
+["Oman","عُمان","مسقط","آسيا",4.6,"🇴🇲"],
+["Pakistan","باكستان","إسلام آباد","آسيا",240.5,"🇵🇰"],
+["Palestine","فلسطين","القدس (البيت المحتلة)","آسيا",5.4,"🇵🇸"],
+["Philippines","الفلبين","مانيلا","آسيا",117.3,"🇵🇭"],
+["Qatar","قطر","الدوحة","آسيا",2.7,"🇶🇦"],
+["Saudi Arabia","السعودية","الرياض","آسيا",36.9,"🇸🇦"],
+["Singapore","سنغافورة","سنغافورة","آسيا",5.9,"🇸🇬"],
+["South Korea","كوريا الجنوبية","سول","آسيا",51.7,"🇰🇷"],
+["Sri Lanka","سريلانكا","كولومبو","آسيا",21.9,"🇱🇰"],
+["Syria","سوريا","دمشق","آسيا",23.2,"🇸🇾"],
+["Tajikistan","طاجيكستان","دوشانبي","آسيا",10.1,"🇹🇯"],
+["Thailand","تايلاند","بانكوك","آسيا",71.8,"🇹🇭"],
+["Timor-Leste","تيمور الشرقية","ديلي","آسيا",1.4,"🇹🇱"],
+["Turkey","تركيا","أنقرة","آسيا",85.8,"🇹🇷"],
+["Turkmenistan","تركمانستان","عشق آباد","آسيا",6.5,"🇹🇲"],
+["United Arab Emirates","الإمارات","أبوظبي","آسيا",9.5,"🇦🇪"],
+["Uzbekistan","أوزبكستان","طشقند","آسيا",35.6,"🇺🇿"],
+["Vietnam","فيتنام","هانوي","آسيا",98.9,"🇻🇳"],
+["Yemen","اليمن","صنعاء","آسيا",34.4,"🇾🇪"],
+// ============ أوروبا (44) ============
+["Albania","ألبانيا","تيرانا","أوروبا",2.8,"🇦🇱"],
+["Andorra","أندورا","أندورا لا فيلا","أوروبا",0.08,"🇦🇩"],
+["Austria","النمسا","فيينا","أوروبا",9.0,"🇦🇹"],
+["Belarus","بيلاروس","مينسك","أوروبا",9.2,"🇧🇾"],
+["Belgium","بلجيكا","بروكسل","أوروبا",11.7,"🇧🇪"],
+["Bosnia and Herzegovina","البوسنة والهرسك","سراييفو","أوروبا",3.2,"🇧🇦"],
+["Bulgaria","بلغاريا","صوفيا","أوروبا",6.7,"🇧🇬"],
+["Croatia","كرواتيا","زغرب","أوروبا",3.9,"🇭🇷"],
+["Czechia (Czech Republic)","التشيك","براغ","أوروبا",10.5,"🇨🇿"],
+["Denmark","الدنمارك","كوبنهاغن","أوروبا",5.9,"🇩🇰"],
+["Estonia","إستونيا","تالين","أوروبا",1.3,"🇪🇪"],
+["Finland","فنلندا","هلسنكي","أوروبا",5.5,"🇫🇮"],
+["France","فرنسا","باريس","أوروبا",64.8,"🇫🇷"],
+["Germany","ألمانيا","برلين","أوروبا",83.3,"🇩🇪"],
+["Greece","اليونان","أثينا","أوروبا",10.3,"🇬🇷"],
+["Hungary","هنغاريا","بودابست","أوروبا",9.6,"🇭🇺"],
+["Iceland","آيسلندا","ريكيافيك","أوروبا",0.38,"🇮🇸"],
+["Ireland","إيرلندا","دبلن","أوروبا",5.1,"🇮🇪"],
+["Italy","إيطاليا","روما","أوروبا",58.9,"🇮🇹"],
+["Latvia","لاتفيا","ريغا","أوروبا",1.8,"🇱🇻"],
+["Liechtenstein","ليختنشتاين","فادوتس","أوروبا",0.04,"🇱🇮"],
+["Lithuania","ليتوانيا","فيلنيوس","أوروبا",2.7,"🇱🇹"],
+["Luxembourg","لوكسمبورغ","لوكسمبورغ","أوروبا",0.66,"🇱🇺"],
+["Malta","مالطا","فاليتا","أوروبا",0.54,"🇲🇹"],
+["Moldova","مولدوفا","كيشيناو","أوروبا",3.4,"🇲🇩"],
+["Monaco","موناكو","موناكو","أوروبا",0.04,"🇲🇨"],
+["Montenegro","الجبل الأسود","بودغوريتسا","أوروبا",0.63,"🇲🇪"],
+["Netherlands","هولندا","أمستردام","أوروبا",17.7,"🇳🇱"],
+["North Macedonia","مقدونيا الشمالية","سكوبيه","أوروبا",2.1,"🇲🇰"],
+["Norway","النرويج","أوسلو","أوروبا",5.5,"🇳🇴"],
+["Poland","بولندا","وارسو","أوروبا",36.8,"🇵🇱"],
+["Portugal","البرتغال","لشبونة","أوروبا",10.2,"🇵🇹"],
+["Romania","رومانيا","بوخارست","أوروبا",19.0,"🇷🇴"],
+["Russia","روسيا","موسكو","أوروبا",144.4,"🇷🇺"],
+["San Marino","سان مارينو","سان مارينو","أوروبا",0.03,"🇸🇲"],
+["Serbia","صربيا","بلغراد","أوروبا",7.1,"🇷🇸"],
+["Slovakia","سلوفاكيا","براتيسلافا","أوروبا",5.4,"🇸🇰"],
+["Slovenia","سلوفينيا","ليوبليانا","أوروبا",2.1,"🇸🇮"],
+["Spain","إسبانيا","مدريد","أوروبا",47.5,"🇪🇸"],
+["Sweden","السويد","ستوكهولم","أوروبا",10.6,"🇸🇪"],
+["Switzerland","سويسرا","برن","أوروبا",8.8,"🇨🇭"],
+["Ukraine","أوكرانيا","كييف","أوروبا",36.7,"🇺🇦"],
+["United Kingdom","المملكة المتحدة","لندن","أوروبا",67.7,"🇬🇧"],
+["Vatican City","الفاتيكان","الفاتيكان","أوروبا",0.001,"🇻🇦"],
+// ============ أمريكا الشمالية (23) ============
+["Antigua and Barbuda","أنتيغوا وبربودا","سانت جونز","أمريكا الشمالية",0.09,"🇦🇬"],
+["Bahamas","الباهاما","ناساو","أمريكا الشمالية",0.41,"🇧🇸"],
+["Barbados","باربادوس","بريدجتاون","أمريكا الشمالية",0.28,"🇧🇧"],
+["Belize","بليز","بلموبان","أمريكا الشمالية",0.41,"🇧🇿"],
+["Canada","كندا","أوتاوا","أمريكا الشمالية",38.8,"🇨🇦"],
+["Costa Rica","كوستاريكا","سان خوسيه","أمريكا الشمالية",5.2,"🇨🇷"],
+["Cuba","كوبا","هافانا","أمريكا الشمالية",11.2,"🇨🇺"],
+["Dominica","دومينيكا","روسو","أمريكا الشمالية",0.07,"🇩🇲"],
+["Dominican Republic","الدومينيكان","سانتو دومينغو","أمريكا الشمالية",11.3,"🇩🇴"],
+["El Salvador","السلفادور","سان سلفادور","أمريكا الشمالية",6.4,"🇸🇻"],
+["Grenada","غرينادا","سانت جورج","أمريكا الشمالية",0.13,"🇬🇩"],
+["Guatemala","غواتيمالا","مدينة غواتيمالا","أمريكا الشمالية",18.1,"🇬🇹"],
+["Haiti","هايتي","بورت أو برانس","أمريكا الشمالية",11.7,"🇭🇹"],
+["Honduras","هندوراس","تيغوسيغالبا","أمريكا الشمالية",10.6,"🇭🇳"],
+["Jamaica","جامايكا","كينغستون","أمريكا الشمالية",2.8,"🇯🇲"],
+["Mexico","المكسيك","مكسيكو سيتي","أمريكا الشمالية",128.5,"🇲🇽"],
+["Nicaragua","نيكاراغوا","ماناغوا","أمريكا الشمالية",7.0,"🇳🇮"],
+["Panama","بنما","مدينة بنما","أمريكا الشمالية",4.5,"🇵🇦"],
+["Saint Kitts and Nevis","سانت كيتس ونيفيس","باستير","أمريكا الشمالية",0.05,"🇰🇳"],
+["Saint Lucia","سانت لوسيا","كاستري","أمريكا الشمالية",0.18,"🇱🇨"],
+["Saint Vincent and the Grenadines","سانت فينسنت والغرينادين","كينغستاون","أمريكا الشمالية",0.1,"🇻🇨"],
+["Trinidad and Tobago","ترينيداد وتوباغو","بورت أوف سبين","أمريكا الشمالية",1.5,"🇹🇹"],
+["United States of America","الولايات المتحدة","واشنطن العاصمة","أمريكا الشمالية",339.9,"🇺🇸"],
+// ============ أمريكا الجنوبية (12) ============
+["Argentina","الأرجنتين","بوينس آيرس","أمريكا الجنوبية",45.8,"🇦🇷"],
+["Bolivia","بوليفيا","لاباز (سوكري)","أمريكا الجنوبية",12.4,"🇧🇴"],
+["Brazil","البرازيل","برازيليا","أمريكا الجنوبية",216.4,"🇧🇷"],
+["Chile","تشيلي","سانتياغو","أمريكا الجنوبية",19.6,"🇨🇱"],
+["Colombia","كولومبيا","بوغوتا","أمريكا الجنوبية",52.1,"🇨🇴"],
+["Ecuador","الإكوادور","كيتو","أمريكا الجنوبية",18.2,"🇪🇨"],
+["Guyana","غيانا","جورجتاون","أمريكا الجنوبية",0.81,"🇬🇾"],
+["Paraguay","باراغواي","أسونسيون","أمريكا الجنوبية",6.9,"🇵🇾"],
+["Peru","بيرو","ليما","أمريكا الجنوبية",34.4,"🇵🇪"],
+["Suriname","سورينام","باراماريبو","أمريكا الجنوبية",0.62,"🇸🇷"],
+["Uruguay","أوروغواي","مونتيفيديو","أمريكا الجنوبية",3.4,"🇺🇾"],
+["Venezuela","فنزويلا","كاراكاس","أمريكا الجنوبية",28.8,"🇻🇪"],
+// ============ أوقيانوسيا (14) ============
+["Australia","أستراليا","كانبرا","أوقيانوسيا",26.4,"🇦🇺"],
+["Fiji","فيجي","سوفا","أوقيانوسيا",0.94,"🇫🇯"],
+["Kiribati","كيريباتي","تاراوا","أوقيانوسيا",0.13,"🇰🇮"],
+["Marshall Islands","جزر مارشال","ماجورو","أوقيانوسيا",0.04,"🇲🇭"],
+["Micronesia","ميكرونيزيا","باليكير","أوقيانوسيا",0.11,"🇫🇲"],
+["Nauru","ناورو","يارين","أوقيانوسيا",0.01,"🇳🇷"],
+["New Zealand","نيوزيلندا","ويلينغتون","أوقيانوسيا",5.2,"🇳🇿"],
+["Palau","بالاو","نغيرولمود","أوقيانوسيا",0.02,"🇵🇼"],
+["Papua New Guinea","بابوا غينيا الجديدة","بورت مورسبي","أوقيانوسيا",10.3,"🇵🇬"],
+["Samoa","ساموا","أبيا","أوقيانوسيا",0.23,"🇼🇸"],
+["Solomon Islands","جزر سولومون","هونيارا","أوقيانوسيا",0.74,"🇸🇧"],
+["Tonga","تونغا","نوكو ألوفا","أوقيانوسيا",0.11,"🇹🇴"],
+["Tuvalu","توفالو","فونافوتي","أوقيانوسيا",0.01,"🇹🇻"],
+["Vanuatu","فانواتو","بورت فيلا","أوقيانوسيا",0.33,"🇻🇺"]
+];
+
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const searchEl = document.getElementById('search');
+const modalBg = document.getElementById('modalBg');
+const modal = document.getElementById('modal');
+let currentRegion = 'all';
+
+const regionColors = {
+  'أفريقيا': '#ffd166',
+  'آسيا': '#ff8fa3',
+  'أوروبا': '#8ecae6',
+  'أمريكا الشمالية': '#a8e6a1',
+  'أمريكا الجنوبية': '#ffb38a',
+  'أوقيانوسيا': '#c8a2ff'
+};
+
+function formatPop(p) {
+  if (p < 1) return (p * 1000).toFixed(0) + ' ألف';
+  if (p >= 1000) return (p / 1000).toFixed(2) + ' مليار';
+  return p.toFixed(1) + ' مليون';
+}
+
+function render() {
+  const q = searchEl.value.trim().toLowerCase();
+  grid.innerHTML = '';
+  let n = 0;
+  COUNTRIES.forEach((c, i) => {
+    const [en, ar, cap, region, pop, flag] = c;
+    const matchQ = !q || ar.toLowerCase().includes(q) || en.toLowerCase().includes(q) || cap.toLowerCase().includes(q);
+    const matchR = currentRegion === 'all' || region === currentRegion;
+    if (!matchQ || !matchR) return;
+    n++;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="flag">${flag}</div>
+      <h3>${ar}</h3>
+      <div class="en">${en}</div>
+      <div class="cap">🏛️ ${cap}</div>
+      <span class="badge" style="color:${regionColors[region]}">${region}</span>`;
+    card.onclick = () => openModal(i);
+    grid.appendChild(card);
+  });
+  countEl.textContent = `عرض ${n} من أصل 195 دولة`;
+}
+
+function openModal(i) {
+  const [en, ar, cap, region, pop, flag] = COUNTRIES[i];
+  modal.innerHTML = `
+    <button class="close" onclick="document.getElementById('modalBg').classList.remove('open')">✕</button>
+    <div class="flag">${flag}</div>
+    <h2>${ar}</h2>
+    <div class="en">${en}</div>
+    <div class="info">
+      <div class="row"><span>🏛️ العاصمة</span><span>${cap}</span></div>
+      <div class="row"><span>🌍 القارة</span><span style="color:${regionColors[region]}">${region}</span></div>
+      <div class="row"><span>👥 عدد السكان (تقريبي)</span><span>${formatPop(pop)}</span></div>
+    </div>`;
+  modalBg.classList.add('open');
+}
+
+modalBg.onclick = (e) => { if (e.target === modalBg) modalBg.classList.remove('open'); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modalBg.classList.remove('open'); });
+
+document.getElementById('filters').addEventListener('click', (e) => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  currentRegion = e.target.dataset.r;
+  render();
+});
+
+searchEl.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
